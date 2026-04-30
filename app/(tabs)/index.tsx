@@ -10,7 +10,7 @@ const profanity = new Profanity({
   languages: ['en', 'de'],
 });
 
-const API_URL = 'http://192.168.68.54:3000';
+const API_URL = 'http://169.254.122.231:3000';
 
 export default function CreateTeamScreen() {
   const [teamName, setTeamName] = useState('');

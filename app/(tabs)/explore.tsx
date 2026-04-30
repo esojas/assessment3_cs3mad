@@ -1,112 +1,141 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
+import { useState } from 'react';
+import { StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import * as Speech from 'expo-speech';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
 
-export default function TabTwoScreen() {
+const activities = [
+  {
+    id: '1',
+    title: 'Activity 1: Parachute Drop Challenge',
+    instruction: 'Drop things with and without a parachute. Record video and write what you see.',
+  },
+  {
+    id: '2',
+    title: 'Activity 2: Sound Pollution Hunter',
+    instruction: 'Find loud and quiet spots. Record sounds and write what you hear.',
+  },
+  {
+    id: '3',
+    title: 'Activity 3: Hand Fan Challenge',
+    instruction: 'See how far the fan is and how much the paper bends.',
+  },
+];
+
+export default function ActivitiesScreen() {
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+
+  async function handleSpeak(activity: typeof activities[0]) {
+    // If already speaking this one, stop it
+    if (speakingId === activity.id) {
+      await Speech.stop();
+      setSpeakingId(null);
+      return;
+    }
+
+    // Stop any current speech first
+    await Speech.stop();
+
+    setSpeakingId(activity.id);
+
+    Speech.speak(activity.instruction, {
+      language: 'en',
+      pitch: 1.0,
+      rate: 0.9,
+      onDone: () => setSpeakingId(null),
+      onError: () => setSpeakingId(null),
+    });
+  }
+
+  async function handleStop() {
+    await Speech.stop();
+    setSpeakingId(null);
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
+    <ScrollView contentContainerStyle={styles.container}>
       <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
+        <ThemedText type="title">STEMMLab Activities</ThemedText>
+        <ThemedText style={styles.subtitle}>
+          Tap "Read Aloud" to hear the instructions spoken out loud.
         </ThemedText>
       </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
+
+      {activities.map((activity) => (
+        <ThemedView key={activity.id} style={styles.card}>
+          <ThemedText type="subtitle">{activity.title}</ThemedText>
+          <ThemedText style={styles.instruction}>{activity.instruction}</ThemedText>
+
+          <TouchableOpacity
+            style={[
+              styles.button,
+              speakingId === activity.id && styles.buttonActive,
+            ]}
+            onPress={() => handleSpeak(activity)}
+          >
+            <ThemedText style={styles.buttonText}>
+              {speakingId === activity.id ? '⏹ Stop' : '🔊 Read Aloud'}
             </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+          </TouchableOpacity>
+        </ThemedView>
+      ))}
+
+      {/* Global stop button */}
+      {speakingId && (
+        <TouchableOpacity style={styles.stopAll} onPress={handleStop}>
+          <ThemedText style={styles.buttonText}>Stop All Speech</ThemedText>
+        </TouchableOpacity>
+      )}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    padding: 16,
+    gap: 16,
   },
   titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
+    marginBottom: 8,
+    gap: 6,
+  },
+  subtitle: {
+    fontSize: 13,
+    color: '#888',
+  },
+  card: {
+    borderWidth: 1,
+    borderColor: '#333',
+    borderRadius: 12,
+    padding: 16,
+    gap: 10,
+    backgroundColor: '#1a1a1a',
+  },
+  instruction: {
+    fontSize: 14,
+    color: '#ccc',
+    lineHeight: 20,
+  },
+  button: {
+    backgroundColor: '#2e86de',
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  buttonActive: {
+    backgroundColor: '#c0392b',
+  },
+  stopAll: {
+    backgroundColor: '#555',
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
   },
 });
